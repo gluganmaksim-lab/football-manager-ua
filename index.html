@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Football Manager UA</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg:#0b1220; --panel:#121d30; --panel2:#17243a; --line:#263750;
+      --text:#f4f7fb; --muted:#91a1b8; --blue:#3987ff; --green:#42d392;
+      --gold:#f5c45e; --red:#ff7474;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at 85% -10%,#18345a 0,transparent 34%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+    button{font:inherit}
+    .app{max-width:520px;margin:0 auto;min-height:100vh;padding:18px 16px 100px}
+    .top{display:flex;justify-content:space-between;align-items:center;margin:8px 0 24px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:850;letter-spacing:.2px}
+    .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#54a0ff,#1553bd);display:grid;place-items:center;font-size:20px;box-shadow:0 8px 24px #1764d455}
+    .eyebrow{font-size:10px;letter-spacing:1.7px;color:#80a9e7;font-weight:800}
+    .season{font-size:12px;color:var(--muted);background:#17243a;border:1px solid var(--line);padding:8px 10px;border-radius:30px}
+    h1{font-size:27px;line-height:1.12;margin:0 0 9px}
+    .sub{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 22px}
+    .panel{background:linear-gradient(160deg,#15243a,#111b2d);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 12px 35px #0002}
+    .panel-title{font-size:14px;font-weight:800;margin-bottom:5px}
+    .panel-note{font-size:12px;color:var(--muted);margin-bottom:14px}
+    .club-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .club{border:1px solid #2a3b55;background:#101a2b;color:var(--text);border-radius:14px;padding:12px 10px;text-align:left;min-height:76px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:.15s}
+    .club:active{transform:scale(.98)}
+    .club.selected{border-color:var(--blue);background:#16315a;box-shadow:inset 0 0 0 1px #3987ff55}
+    .crest{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#243b5c;font-size:18px;flex:none}
+    .club-name{font-size:12px;font-weight:750;line-height:1.25}
+    .club-city{font-size:10px;color:var(--muted);margin-top:4px}
+    .hint{font-size:11px;color:var(--muted);margin:12px 2px 0;line-height:1.45}
+    .primary{width:100%;border:0;border-radius:14px;background:linear-gradient(100deg,#3987ff,#2465d7);color:white;font-weight:850;padding:15px;margin-top:15px;cursor:pointer;box-shadow:0 10px 22px #1d65d544}
+    .primary:disabled{opacity:.4;cursor:not-allowed}
+    .hidden{display:none!important}
+    .hero{background:linear-gradient(125deg,#163a68,#12233c 65%,#162b46);border:1px solid #2b4d76;border-radius:20px;padding:17px;margin-bottom:14px;position:relative;overflow:hidden}
+    .hero:after{content:"⚽";position:absolute;right:8px;bottom:-17px;font-size:100px;opacity:.08}
+    .hero-row{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+    .big-crest{width:54px;height:54px;border-radius:17px;background:#ffffff18;display:grid;place-items:center;font-size:29px}
+    .club-heading{font-size:19px;font-weight:900}
+    .club-meta{font-size:11px;color:#b9cbe3;margin-top:4px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:17px;position:relative;z-index:1}
+    .stat{background:#07172a66;border:1px solid #ffffff14;border-radius:13px;padding:10px}
+    .stat b{display:block;font-size:17px}
+    .stat span{font-size:10px;color:#b9cbe3}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin:19px 2px 10px}
+    .section-head b{font-size:14px}
+    .link{color:#7fb0ff;font-size:11px}
+    .quick{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+    .quick button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:15px;padding:14px;text-align:left;cursor:pointer}
+    .quick .ico{font-size:20px;display:block;margin-bottom:9px}
+    .quick b{font-size:12px;display:block}
+    .quick small{font-size:10px;color:var(--muted)}
+    .fixture{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px}
+    .team{font-size:12px;font-weight:750;text-align:center;max-width:105px}
+    .vs{font-size:12px;color:var(--muted);font-weight:800}
+    .bottom{position:fixed;bottom:0;left:0;right:0;background:#0b1220ed;backdrop-filter:blur(16px);border-top:1px solid #24334a;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
+    .nav{width:min(520px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+    .nav button{background:none;border:0;color:#8192aa;font-size:9px;padding:5px 1px;cursor:pointer}
+    .nav button span{display:block;font-size:18px;margin-bottom:4px}
+    .nav button.active{color:#78adff}
+    .toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#233650;color:white;padding:10px 15px;border-radius:12px;font-size:12px;display:none;z-index:10;white-space:nowrap}
+    .back{background:none;border:0;color:#8db8ff;padding:0 0 15px;cursor:pointer;font-weight:700}
+    @media(min-width:520px){body{padding:18px 0}.app{border:1px solid #1d2b40;border-radius:24px;min-height:calc(100vh - 36px)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="logo">⚽</div><div><div class="eyebrow">FOOTBALL MANAGER</div><div>UA</div></div></div>
+    <div class="season">СЕЗОН 2026/27</div>
+  </header>
+
+  <main id="chooseScreen">
+    <h1>Обери свій клуб</h1>
+    <p class="sub">Твоя кар'єра починається тут. Обери команду, яку поведеш до чемпіонства.</p>
+    <section class="panel">
+      <div class="panel-title">Українська Прем'єр-ліга</div>
+      <div class="panel-note">Оберіть клуб для старту кар'єри</div>
+      <div class="club-list" id="clubList"></div>
+      <p class="hint">Демо-список для першого макета. Перед запуском кар'єри звіримо офіційний склад учасників сезону 2026/27.</p>
+      <button class="primary" id="startBtn" disabled>Почати кар'єру →</button>
+    </section>
+  </main>
+
+  <main id="dashboard" class="hidden">
+    <button class="back" id="changeClub">← Змінити клуб</button>
+    <section class="hero">
+      <div class="hero-row"><div class="big-crest" id="dashCrest">⚽</div><div><div class="eyebrow">ТВІЙ КЛУБ</div><div class="club-heading" id="dashName">Клуб</div><div class="club-meta" id="dashCity">Україна · УПЛ</div></div></div>
+      <div class="stats">
+        <div class="stat"><b>₴25 млн</b><span>Трансферний бюджет</span></div>
+        <div class="stat"><b>72</b><span>Рейтинг команди</span></div>
+        <div class="stat"><b>0</b><span>Очок у лізі</span></div>
+      </div>
+    </section>
+    <div class="section-head"><b>Керування клубом</b><span class="link">Сезон 2026/27</span></div>
+    <div class="quick">
+      <button data-tab="Склад"><span class="ico">👥</span><b>Склад команди</b><small>Гравці та тактика</small></button>
+      <button data-tab="Трансфери"><span class="ico">🔁</span><b>Трансфери</b><small>Ринок гравців</small></button>
+      <button data-tab="Матчі"><span class="ico">📅</span><b>Календар матчів</b><small>Наступні зустрічі</small></button>
+      <button data-tab="Чемпіонат"><span class="ico">🏆</span><b>Турнірна таблиця</b><small>Місце в УПЛ</small></button>
+    </div>
+    <div class="section-head"><b>Наступний матч</b><span class="link">1-й тур</span></div>
+    <div class="fixture"><div class="team" id="fixtureHome">Твій клуб</div><div class="vs">VS</div><div class="team">Суперник</div></div>
+    <p class="hint">Це перший інтерактивний макет. Результати, склад, трансфери та таблиця підключатимуться на наступних етапах.</p>
+  </main>
+</div>
+
+<div class="bottom hidden" id="bottomNav">
+  <nav class="nav">
+    <button class="active" data-tab="Клуб"><span>🏠</span>Клуб</button>
+    <button data-tab="Склад"><span>👥</span>Склад</button>
+    <button data-tab="Трансфери"><span>🔁</span>Трансфери</button>
+    <button data-tab="Матчі"><span>⚽</span>Матчі</button>
+    <button data-tab="Ліга"><span>🏆</span>Ліга</button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const clubs = [
+    {name:"Динамо Київ",city:"Київ",crest:"🔵"},
+    {name:"Шахтар Донецьк",city:"Донецьк",crest:"🟠"},
+    {name:"Полісся Житомир",city:"Житомир",crest:"🐺"},
+    {name:"Кривбас Кривий Ріг",city:"Кривий Ріг",crest:"🔴"},
+    {name:"Карпати Львів",city:"Львів",crest:"🟢"},
+    {name:"Зоря Луганськ",city:"Луганськ",crest:"⚫"},
+    {name:"Рух Львів",city:"Львів",crest:"🟡"},
+    {name:"Чорноморець Одеса",city:"Одеса",crest:"⚓"},
+    {name:"Колос Ковалівка",city:"Ковалівка",crest:"🌾"},
+    {name:"Верес Рівне",city:"Рівне",crest:"🔴"},
+    {name:"Олександрія",city:"Олександрія",crest:"🟡"},
+    {name:"ЛНЗ Черкаси",city:"Черкаси",crest:"🔵"}
+  ];
+  let selected = null;
+  const list = document.getElementById("clubList");
+  const startBtn = document.getElementById("startBtn");
+  const toast = document.getElementById("toast");
+  function showToast(msg){toast.textContent=msg;toast.style.display="block";setTimeout(()=>toast.style.display="none",2200)}
+  clubs.forEach((club,i)=>{
+    const b=document.createElement("button");
+    b.className="club";
+    b.innerHTML=`<span class="crest">${club.crest}</span><span><span class="club-name">${club.name}</span><span class="club-city">${club.city}</span></span>`;
+    b.addEventListener("click",()=>{
+      selected=i;
+      document.querySelectorAll(".club").forEach(x=>x.classList.remove("selected"));
+      b.classList.add("selected");
+      startBtn.disabled=false;
+    });
+    list.appendChild(b);
+  });
+  startBtn.addEventListener("click",()=>{
+    if(selected===null)return;
+    const c=clubs[selected];
+    document.getElementById("dashCrest").textContent=c.crest;
+    document.getElementById("dashName").textContent=c.name;
+    document.getElementById("dashCity").textContent=c.city+" · Україна · УПЛ";
+    document.getElementById("fixtureHome").textContent=c.name;
+    document.getElementById("chooseScreen").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+    document.getElementById("bottomNav").classList.remove("hidden");
+    showToast("Кар'єру з "+c.name+" створено!");
+    const tg=window.Telegram?.WebApp;
+    if(tg){tg.ready();tg.expand();tg.MainButton.hide();}
+  });
+  document.getElementById("changeClub").addEventListener("click",()=>{
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("bottomNav").classList.add("hidden");
+    document.getElementById("chooseScreen").classList.remove("hidden");
+  });
+  document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{
+    const tab=b.dataset.tab;
+    if(tab!=="Клуб")showToast(tab+" — наступний етап розробки");
+    document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));
+  }));
+  const tg=window.Telegram?.WebApp;
+  if(tg){tg.ready();tg.expand();tg.setHeaderColor("#0b1220");tg.setBackgroundColor("#0b1220");}
+</script>
+</body>
+</html>
