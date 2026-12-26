@@ -1,0 +1,2 @@
+# football-manager-ua
+Public
